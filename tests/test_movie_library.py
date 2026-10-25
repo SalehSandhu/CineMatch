@@ -1,0 +1,90 @@
+from turtle import title
+from movies import Movie
+from MovieLibrary import MovieLibrary
+import movies
+
+def test_add_movie():
+    test_library = MovieLibrary()
+    test_movie = Movie("batman", 2012, "action")
+    test_library.add_movie(test_movie)
+
+    assert len(test_library.movies) == 1
+    assert test_library.movies[0].title == "batman"
+
+def test_duplicate_movie():
+    test_library = MovieLibrary()
+    test_movie = Movie("interstellar", 2014, "scifi")
+    test_movie_1 = Movie("interstellar", 2014, "scifi")
+
+    test_library.add_movie(test_movie)
+    test_library.add_movie(test_movie_1)
+
+    assert len(test_library.movies) == 1
+
+def test_save_and_load_movies(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    test_library = MovieLibrary()
+    test_movie = Movie("Interstellar", 2014, "Sci-Fi")
+    test_library.add_movie(test_movie)
+    test_library.save_movies()
+
+    test_library1 = MovieLibrary()
+    test_library1.load_movies()
+
+    assert len(test_library1.movies) == 1
+    assert test_library1.movies[0].title == "Interstellar"
+
+def test_recommend_by_genre():
+    library = MovieLibrary()
+
+    library.add_movie(Movie("Interstellar", 2014, "Sci-Fi"))
+    library.add_movie(Movie("Inception", 2010, "Sci-Fi"))
+    library.add_movie(Movie("Batman", 2022, "Action"))
+
+    recommendations = library.recommend_by_genre("sci-fi")
+
+    assert len(recommendations) == 2
+    assert recommendations[0].title == "Interstellar"
+    assert recommendations[1].title == "Inception"
+
+    recommendations = library.recommend_by_genre("comedy")
+
+    assert len(recommendations) == 0
+    
+
+def test_recommendations_sorted_by_rating():
+    library = MovieLibrary()
+
+    movie1 = Movie("Interstellar", 2014, "Sci-Fi")
+    movie2 = Movie("Inception", 2010, "Sci-Fi")
+    movie3 = Movie("The Matrix", 1999, "Sci-Fi")
+
+    movie1.rate_movie(3)
+    movie2.rate_movie(5)
+
+    library.add_movie(movie1)
+    library.add_movie(movie2)
+    library.add_movie(movie3)
+
+    recommendations = library.recommend_by_genre("sci-fi")
+
+    assert recommendations[0].title == "Inception"
+    assert recommendations[1].title == "Interstellar"
+    assert recommendations[2].title == "The Matrix"
+
+def test_recommend_multiple_genres():
+    library = MovieLibrary()
+
+    movie1 = Movie("Interstellar", 2014, "Adventure, Drama, Science Fiction")
+    movie2 = Movie("Inception", 2010, "Action, Science Fiction")
+    movie3 = Movie("Titanic", 1997, "Drama, Romance")
+
+    library.add_movie(movie1)
+    library.add_movie(movie2)
+    library.add_movie(movie3)
+
+    recommendations = library.recommend_by_genre("science fiction")
+
+    assert any(movie.title == "Interstellar" for movie in recommendations)
+    
