@@ -20,9 +20,9 @@ class MovieLibrary:
         for x in self.movies:
             print(x.title, x.year, x.genre, x.rating)
 
-    def search_movie(self, title):
+    def search_movie(self, title, year=None):
         for x in self.movies:
-            if x.title.lower() == title.lower():
+            if x.title.lower() == title.lower() and (year is None or x.year == year) :
                 return x
     
         return None
@@ -75,3 +75,4 @@ class MovieLibrary:
         )
 
         return recommend_list
+

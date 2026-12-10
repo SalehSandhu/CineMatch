@@ -87,4 +87,33 @@ def test_recommend_multiple_genres():
     recommendations = library.recommend_by_genre("science fiction")
 
     assert any(movie.title == "Interstellar" for movie in recommendations)
-    
+
+def test_search_movie_by_year():
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library = MovieLibrary()
+    movie_library.add_movie(movie)
+    result = movie_library.search_movie("Interstellar", 2014)
+    assert result is movie
+
+def test_search_movie_wrong_year():
+    movie_library = MovieLibrary()
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library.add_movie(movie)
+    result = movie_library.search_movie("Interstellar", 2015)
+    assert result is None
+
+def test_search_movie_same_title():
+    movie_library = MovieLibrary()
+    movie1 = Movie("Interstellar", 2014, "Sci-Fi")
+    movie2 = Movie("Interstellar", 2015, "Sci-Fi")
+    movie_library.add_movie(movie1)
+    movie_library.add_movie(movie2)
+    result = movie_library.search_movie("Interstellar", 2014)
+    assert result is movie1
+
+def test_search_movie_same_title_without_year():
+    movie_library = MovieLibrary()
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library.add_movie(movie)
+    result = movie_library.search_movie("Interstellar")
+    assert result is movie
