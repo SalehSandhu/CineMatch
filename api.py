@@ -102,3 +102,19 @@ def rate_movie(title: str, year: int, rating: MovieRating):
         )
     return movie
    
+@app.delete("/movies/{title}/{year}")
+def delete_movie(title: str, year: int):
+    success = library.delete_movie(title, year)
+    if not success:
+        raise HTTPException(
+            status_code=404,
+            detail="Movie not found"
+        )
+    try:
+        library.save_movies()
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to save movie"
+        )
+    return {"message": "Movie deleted successfully"}

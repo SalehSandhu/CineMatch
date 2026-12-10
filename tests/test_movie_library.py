@@ -117,3 +117,33 @@ def test_search_movie_same_title_without_year():
     movie_library.add_movie(movie)
     result = movie_library.search_movie("Interstellar")
     assert result is movie
+
+def test_delete_movie_success():
+    movie_library = MovieLibrary()
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library.add_movie(movie)
+    success = movie_library.delete_movie("Interstellar", 2014)
+    assert movie not in movie_library.movies
+
+def test_delete_movie_not_found():
+    movie_library = MovieLibrary()
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library.add_movie(movie)
+    movie_library.delete_movie("Inception", 2010)
+    assert movie in movie_library.movies
+
+def test_delete_movie_same_title():
+    movie_library = MovieLibrary()
+    movie1 = Movie("The Lion King", 1994, "Animation")
+    movie2 = Movie("The Lion King", 2019, "Adventure")
+    movie_library.add_movie(movie1)
+    movie_library.add_movie(movie2)
+    success = movie_library.delete_movie("The Lion King", 1994)
+    assert success is True
+    assert movie1 not in movie_library.movies
+    assert movie2 in movie_library.movies
+
+def test_delete_movie_same_title_without_year():
+    movie_library = MovieLibrary()
+    movie = Movie("Interstellar", 2014, "Sci-Fi")
+    movie_library.add_movie(movie)

@@ -76,3 +76,10 @@ class MovieLibrary:
 
         return recommend_list
 
+    def delete_movie(self, title, year):
+            movie = self.search_movie(title, year)
+            if movie:
+                self.movies.remove(movie)
+                return True
+            return False
+        
