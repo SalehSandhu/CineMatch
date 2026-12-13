@@ -1,57 +1,85 @@
-# 🎬 CineMatch — Movie Recommendation Application
+# CineMatch – Movie Data and Recommendation Platform
 
-CineMatch is a Python-based movie discovery and recommendation application that allows users to search for movies using The Movie Database (TMDB) API, manage a personal movie collection, rate movies, and receive personalised recommendations based on genre and ratings.
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST_API-green)
+![Pytest](https://img.shields.io/badge/Testing-Pytest-orange)
+![Status](https://img.shields.io/badge/Status-In_Development-yellow)
 
-The project demonstrates object-oriented programming, REST API integration, JSON data persistence, error handling, and automated testing with pytest.
+## Project Overview
 
-## ✨ Features
+CineMatch is a Python-based application designed to retrieve, process, store and analyse movie data through integration with The Movie Database (TMDB) API.
 
-- **Movie Search:** Search for movies using the TMDB API.
-- **Personal Movie Library:** Add movies to a local collection.
-- **Duplicate Prevention:** Prevent duplicate entries using movie titles and release years.
-- **Movie Ratings:** Rate movies from 1 to 5 with input validation.
-- **Genre-Based Recommendations:** Discover movies in your collection that match a preferred genre.
-- **Rating-Based Ranking:** Sort recommendations by rating, with unrated movies appearing last.
-- **Multiple Genre Support:** Convert TMDB genre IDs into readable genre names.
-- **JSON Persistence:** Save and load movie collections between sessions.
-- **Automated Testing:** Use pytest to verify core functionality and mock external API requests.
+The application provides a REST API for managing movie collections, searching external datasets, recording user ratings and generating genre-based recommendations.
 
-## 🛠️ Technologies Used
+Developed as an independent portfolio project, CineMatch demonstrates practical skills in Python development, data integration, software testing, data management and analytical problem-solving.
+
+The project is being progressively developed into a data platform incorporating relational databases, automated data pipelines and analytical dashboards.
+
+## Key Features
+
+- **External API Integration:** Retrieves real-world movie metadata from the TMDB API.
+- **Data Transformation:** Processes raw API responses into structured, application-ready data.
+- **Data Validation:** Validates movie records and user ratings while preventing duplicate entries.
+- **Data Persistence:** Stores and retrieves movie records using JSON.
+- **REST API:** Provides endpoints for creating, retrieving, updating and deleting movie records.
+- **Recommendation System:** Generates genre-based recommendations ranked by user ratings.
+- **Error Handling:** Handles external API failures, connection errors and request timeouts.
+- **Automated Testing:** Validates application functionality using pytest, mocked API responses and isolated test environments.
+
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Core application logic |
-| TMDB API | Movie search and metadata |
-| Requests | HTTP requests and API integration |
+| Python | Application logic and data processing |
+| FastAPI | REST API development |
+| Pydantic | Request validation |
+| TMDB API | External data source |
 | JSON | Local data persistence |
-| pytest | Automated unit testing |
+| Requests | External HTTP requests |
+| Pytest | Automated testing |
+| HTTPX | API testing |
 | Git & GitHub | Version control |
+| Swagger UI | Interactive API documentation |
 
-## 📁 Project Structure
+## System Architecture
 
 ```text
-CineMatch/
-├── main.py                 # Application entry point
-├── movies.py               # Movie class and rating validation
-├── MovieLibrary.py         # Library management and recommendations
-├── tmdb_api.py             # TMDB API integration and genre mapping
-├── requirements.txt        # Project dependencies
-├── .gitignore              # Git exclusions
-└── tests/
-    ├── test_movies.py
-    ├── test_movie_library.py
-    └── test_tmdb_api.py
+TMDB API
+    |
+    v
+Data Extraction
+    |
+    v
+Data Transformation
+    |
+    v
+Application Logic & Validation
+    |
+    +----> JSON Data Storage
+    |
+    v
+FastAPI REST API
+    |
+    v
+Client / Swagger UI
 ```
 
-The application creates a local `movies.json` file to store the user's movie collection.
+The application separates external data retrieval, business logic, persistence and API functionality to support maintainability and future development.
 
-## 🚀 Getting Started
+## API Endpoints
 
-### Prerequisites
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Application welcome message |
+| GET | `/health` | Application health check |
+| GET | `/movies` | Retrieve saved movies |
+| GET | `/movies/search` | Search TMDB movie data |
+| POST | `/movies` | Add a movie |
+| PATCH | `/movies/{title}/{year}/rating` | Update a movie rating |
+| DELETE | `/movies/{title}/{year}` | Delete a movie |
+| GET | `/recommendations` | Retrieve genre-based recommendations |
 
-- Python 3.11 or later
-- A TMDB API Read Access Token
-- Git (optional)
+## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -60,114 +88,145 @@ git clone https://github.com/SalehSandhu/CineMatch.git
 cd CineMatch
 ```
 
-### 2. Install dependencies
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment using Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 3. Configure your TMDB API token
+### 4. Configure the TMDB API
 
-Create a TMDB account and obtain an API Read Access Token from [The Movie Database](https://www.themoviedb.org/settings/api).
-
-Set the token as an environment variable.
-
-**Windows PowerShell:**
+Obtain a TMDB API Read Access Token and configure it as an environment variable.
 
 ```powershell
-$env:TMDB_READ_ACCESS_TOKEN = "your_tmdb_read_access_token"
+$env:TMDB_READ_ACCESS_TOKEN = "your_token_here"
 ```
 
-**macOS/Linux:**
+API credentials should not be committed to version control.
+
+### 5. Start the application
 
 ```bash
-export TMDB_READ_ACCESS_TOKEN="your_tmdb_read_access_token"
+python -m uvicorn api:app --reload
 ```
 
-Never commit your actual API token to GitHub.
+Interactive API documentation is available at:
 
-### 4. Run the application
+http://127.0.0.1:8000/docs
 
-```bash
-python main.py
-```
+## Testing and Reliability
 
-Enter a movie title when prompted, browse the matching TMDB results, and select a movie to add to your collection.
+The project uses automated testing to improve application reliability and identify regressions during development.
 
-## 🧠 Recommendation System
+The test suite covers:
 
-CineMatch includes a genre-based recommendation algorithm that:
+- Movie creation and rating validation.
+- Duplicate record prevention.
+- Data persistence and retrieval.
+- Movie searching and deletion.
+- Recommendation filtering and ranking.
+- REST API functionality and HTTP status codes.
+- External API failures and timeouts.
 
-1. Searches the user's movie collection for a requested genre.
-2. Supports movies with multiple genres.
-3. Matches genre names without case sensitivity.
-4. Sorts matching movies by rating in descending order.
-5. Places unrated movies at the end.
+External API requests are mocked during relevant automated tests to reduce dependencies on network availability and external services.
 
-For example, given the following collection:
-
-| Movie | Genre | User Rating |
-|---|---|---|
-| Interstellar | Adventure, Drama, Science Fiction | 5 |
-| Inception | Action, Science Fiction | 4 |
-| Titanic | Drama, Romance | 3 |
-
-A recommendation request for `science fiction` would return:
-
-1. Interstellar — 5/5
-2. Inception — 4/5
-
-The recommendation algorithm currently operates on movies saved in the user's personal library.
-
-## 🧪 Automated Testing
-
-CineMatch uses pytest to test application functionality.
-
-Tests cover:
-
-- Movie object creation
-- Valid and invalid ratings
-- Adding movies to a library
-- Duplicate detection
-- JSON saving and loading
-- TMDB API response handling using mocking
-- Genre-based recommendations
-- Recommendation sorting
-- TMDB genre conversion
-
-Run the complete test suite:
+Run the test suite using:
 
 ```bash
 python -m pytest -v
 ```
 
-External API calls are mocked during relevant tests to avoid unnecessary network requests and improve test reliability.
+## Development Roadmap
 
-## 🔒 Security
+### Phase 1 – Python Application Development
 
-TMDB authentication uses an environment variable rather than a hardcoded access token.
+- [x] Object-oriented application design
+- [x] External API integration
+- [x] Data extraction and transformation
+- [x] JSON data persistence
+- [x] Data validation and duplicate prevention
 
-Local environment files, Python cache files, and the user's personal movie collection are excluded from version control through `.gitignore`.
+### Phase 2 – REST API Development
 
-## 🗺️ Future Improvements
+- [x] FastAPI integration
+- [x] CRUD endpoints
+- [x] Request validation
+- [x] Error handling
+- [x] Automated API testing
 
-CineMatch is under active development. Planned enhancements include:
+### Phase 3 – Database Integration
 
-- [ ] Build REST API endpoints using FastAPI
-- [ ] Replace JSON persistence with PostgreSQL
-- [ ] Add more advanced recommendation algorithms
-- [ ] Implement movie filtering and advanced search
-- [ ] Create a frontend interface
-- [ ] Deploy the application online
+- [ ] PostgreSQL integration
+- [ ] Relational database design
+- [ ] SQLAlchemy integration
+- [ ] Database queries and transactions
+- [ ] Migration from JSON to database storage
 
-## 👨‍💻 Author
+### Phase 4 – Data Engineering and Automation
+
+- [ ] Develop ETL pipelines
+- [ ] Automate external data collection
+- [ ] Implement data cleaning and transformation workflows
+- [ ] Introduce logging and monitoring
+- [ ] Implement database-level data quality checks
+
+### Phase 5 – Data Analytics and Visualisation
+
+- [ ] Exploratory data analysis using pandas
+- [ ] SQL-based analytical queries
+- [ ] Identify trends across movie datasets
+- [ ] Develop interactive Power BI dashboards
+- [ ] Communicate insights through data visualisation
+
+### Phase 6 – Deployment and Engineering Practices
+
+- [ ] Docker containerisation
+- [ ] CI/CD using GitHub Actions
+- [ ] Application deployment
+- [ ] Performance optimisation
+
+## Technical Competencies
+
+This project demonstrates practical experience in:
+
+- Python programming and object-oriented design.
+- Data extraction, transformation and storage.
+- REST API development and integration.
+- Analytical and systematic problem-solving.
+- Data validation and quality assurance.
+- Automated software testing and debugging.
+- Modular application architecture.
+- Version control and technical documentation.
+
+## Current Project Status
+
+CineMatch is under active development. The core Python application and REST API are functional, with automated tests covering key application behaviours.
+
+The next development milestone is PostgreSQL integration, establishing the foundation for automated data pipelines and analytical reporting.
+
+## Data Source
+
+Movie metadata is provided by [The Movie Database (TMDB)](https://www.themoviedb.org/).
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## Author
 
 **Saleh Sandhu**
 
-GitHub: [SalehSandhu](https://github.com/SalehSandhu)
+Computer Science graduate with an interest in data engineering, data analytics, process automation and Python development.
 
-Portfolio: [Saleh's Portfolio](https://salehsandhu.github.io/SalehPortfolio/)
-
----
-
-*Built as a practical Python development project to strengthen backend engineering, API integration, software design, and automated testing skills.*
+- [GitHub](https://github.com/SalehSandhu)
+- [Portfolio](https://salehsandhu.github.io/SalehPortfolio/)

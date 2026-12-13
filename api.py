@@ -4,6 +4,7 @@ from tmdb_api import search_movies,get_genres
 from pydantic import BaseModel
 from movies import Movie
 from fastapi import FastAPI, HTTPException
+import requests
 
 app = FastAPI()
 
@@ -26,7 +27,21 @@ def get_movies():
 @app.get("/movies/search")
 def search(title: str):
     results = []
-    data = search_movies(title)
+
+    try:
+        data = search_movies(title)
+    except requests.exceptions.Timeout:
+        raise HTTPException(
+            status_code = 504,
+            detail="TMDB request timed out"
+        )
+    except requests.exceptions.RequestException:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to retrieve movies from TMDB"
+        )
+
+
     movies = data["results"]
 
     for movie in movies:
@@ -81,7 +96,7 @@ def rate_movie(title: str, year: int, rating: MovieRating):
     movie = library.search_movie(title, year)
     if not movie:
         raise HTTPException(
-            status_code=400,
+            status_code=404,
             detail="Movie not found"
         )
         
@@ -118,3 +133,20 @@ def delete_movie(title: str, year: int):
             detail="Failed to save movie"
         )
     return {"message": "Movie deleted successfully"}
+
+@app.get("/recommendations")
+def recommend_movies(genre: str):
+    recommendations = library.recommend_by_genre(genre)
+    return recommendations
+
+@app.get("/")
+def home():
+    return{"message": "Welcome to CineMatch"}
+
+
+@app.get("/health")
+def health():
+    return{
+        "status": "healthy",
+        "application": "CineMatch"
+    }
